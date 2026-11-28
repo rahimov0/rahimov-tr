@@ -80,6 +80,7 @@ enum Strings {
         "Kuzey": ["en": "North", "ru": "Север", "az": "Şimal"],
         "Kuzeybatı": ["en": "Northwest", "ru": "Северо-запад", "az": "Şimal-qərb"],
         "Kuzeydoğu": ["en": "Northeast", "ru": "Северо-восток", "az": "Şimal-şərq"],
+        "Kâbe": ["en": "Kaaba", "ru": "Кааба", "az": "Kəbə"],
         "Kâbe'ye uzaklık": ["en": "Distance to the Kaaba", "ru": "Расстояние до Каабы", "az": "Kəbəyə məsafə"],
         "Kıble": ["en": "Qibla", "ru": "Кибла", "az": "Qiblə"],
         "Kıble açısı": ["en": "Qibla angle", "ru": "Угол киблы", "az": "Qiblə bucağı"],

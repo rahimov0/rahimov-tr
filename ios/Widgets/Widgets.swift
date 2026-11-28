@@ -728,99 +728,121 @@ struct QiblaProvider: TimelineProvider {
     }
 }
 
-/// Kâbe simgesi: siyah küp, altın kuşak. mono: kilit ekranı (tek renk) için
+/// Premium kıble paleti: koyu, sıcak siyah + altın
+enum QStyle {
+    static let gold1 = Color(hex: 0xF3DFA2), gold2 = Color(hex: 0xC9A15A), ivory = Color(hex: 0xF2EBDD)
+    static var gold: LinearGradient { LinearGradient(colors: [gold1, gold2], startPoint: .top, endPoint: .bottom) }
+}
+
+/// Kâbe simgesi: siyah küp, altın çerçeve ve kuşak. mono: kilit ekranı (tek renk)
 struct KaabaGlyph: View {
     var mono = false
     var body: some View {
         GeometryReader { g in
-            let w = g.size.width
+            let w = g.size.width, h = g.size.height
             ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: w * 0.12, style: .continuous)
-                    .fill(mono ? AnyShapeStyle(.primary) : AnyShapeStyle(Color(white: 0.07)))
-                    .overlay(RoundedRectangle(cornerRadius: w * 0.12, style: .continuous).stroke(mono ? .clear : .white.opacity(0.5), lineWidth: max(0.6, w * 0.04)))
-                Rectangle().fill(mono ? AnyShapeStyle(Color.black.opacity(0.55)) : AnyShapeStyle(LinearGradient(colors: [Color(hex: 0xFFE7A0), Color(hex: 0xD9A23A)], startPoint: .top, endPoint: .bottom)))
-                    .frame(height: w * 0.16).offset(y: w * 0.22)
-                    .blendMode(mono ? .destinationOut : .normal)
-                Rectangle().fill(mono ? AnyShapeStyle(Color.black.opacity(0.55)) : AnyShapeStyle(Color(hex: 0xD9A23A)))
-                    .frame(width: w * 0.2, height: w * 0.34).offset(x: w * 0.12, y: w * 0.58)
-                    .blendMode(mono ? .destinationOut : .normal)
+                RoundedRectangle(cornerRadius: w * 0.1, style: .continuous)
+                    .fill(mono ? Color.white : Color(hex: 0x0A0908))
+                    .overlay(RoundedRectangle(cornerRadius: w * 0.1, style: .continuous).stroke(mono ? Color.clear : Color(hex: 0xE9CE8A), lineWidth: max(0.8, w * 0.08)))
+                Rectangle().fill(mono ? Color.black.opacity(0.55) : Color(hex: 0xE2C27A)).frame(height: h * 0.14).offset(y: h * 0.24)
             }
-            .compositingGroup()
         }
-        .aspectRatio(1, contentMode: .fit)
+        .aspectRatio(0.95, contentMode: .fit)
     }
 }
 
-/// Kıble kadranı: kuzey işareti, yön çizgileri, ucunda Kâbe olan ok (sabit kuzeye göre)
+/// İbre: merkezdeki göbekten uca doğru incelen altın üçgen (yukarı bakar, sonra döndürülür)
+struct NeedleShape: Shape {
+    let baseR: CGFloat, tipR: CGFloat, halfW: CGFloat
+    func path(in r: CGRect) -> Path {
+        let c = CGPoint(x: r.midX, y: r.midY)
+        return Path { p in
+            p.move(to: CGPoint(x: c.x - halfW, y: c.y - baseR))
+            p.addLine(to: CGPoint(x: c.x, y: c.y - tipR))
+            p.addLine(to: CGPoint(x: c.x + halfW, y: c.y - baseR))
+            p.closeSubpath()
+        }
+    }
+}
+
+/// Saat kadranı gibi kıble kadranı (kuzey yukarıda). hub: göbek yarıçapı / boyut
 struct QiblaDial: View {
     let q: Double
     var mono = false
+    var hub: CGFloat = 0.21
+    var showCenter = true
+    var dirText = ""
     var body: some View {
         GeometryReader { g in
-            let d = min(g.size.width, g.size.height), r = d / 2
-            let gold = Color(hex: 0xF5C451)
+            let S = min(g.size.width, g.size.height), R = S / 2 - 1, hubR = S * hub, tip = R - S * 0.155
+            let goldS: AnyShapeStyle = mono ? AnyShapeStyle(Color.white) : AnyShapeStyle(QStyle.gold)
+            let faint: Color = mono ? .white.opacity(0.45) : QStyle.ivory.opacity(0.28)
             ZStack {
-                Circle().fill(mono ? AnyShapeStyle(.primary.opacity(0.12)) : AnyShapeStyle(RadialGradient(colors: [.white.opacity(0.14), .white.opacity(0.03)], center: .center, startRadius: 0, endRadius: r)))
-                Circle().stroke(mono ? AnyShapeStyle(.primary.opacity(0.5)) : AnyShapeStyle(.white.opacity(0.35)), lineWidth: max(1, d * 0.02))
-                ForEach(0..<8, id: \.self) { i in
-                    Capsule().fill(mono ? AnyShapeStyle(.primary.opacity(i % 2 == 0 ? 0.8 : 0.4)) : AnyShapeStyle(.white.opacity(i % 2 == 0 ? 0.7 : 0.35)))
-                        .frame(width: max(1, d * 0.02), height: d * (i % 2 == 0 ? 0.09 : 0.06))
-                        .offset(y: -r * 0.86).rotationEffect(.degrees(Double(i) * 45))
+                Circle().stroke(mono ? Color.white.opacity(0.5) : Color(hex: 0xD8B46A).opacity(0.45), lineWidth: 1).frame(width: R * 2, height: R * 2)
+                ForEach(0..<72, id: \.self) { i in
+                    let a = i * 5, card = a % 90 == 0, maj = a % 30 == 0
+                    let L = S * (card ? 0.07 : maj ? 0.05 : 0.028)
+                    Capsule().fill(card ? goldS : AnyShapeStyle(faint))
+                        .frame(width: card ? 1.8 : maj ? 1.1 : 0.7, height: L)
+                        .offset(y: -(R - 3) + L / 2).rotationEffect(.degrees(Double(a)))
                 }
-                Text("N").font(.system(size: max(7, d * 0.13), weight: .heavy, design: .rounded))
-                    .foregroundStyle(mono ? AnyShapeStyle(.primary) : AnyShapeStyle(Color(hex: 0xFF6E61)))
-                    .offset(y: -r * 0.62)
-                // Ok: merkezden Kâbe'ye
-                Capsule().fill(mono ? AnyShapeStyle(.primary) : AnyShapeStyle(LinearGradient(colors: [gold, gold.opacity(0.25)], startPoint: .top, endPoint: .bottom)))
-                    .frame(width: max(1.5, d * 0.045), height: r * 0.62)
-                    .offset(y: -r * 0.31).rotationEffect(.degrees(q))
-                KaabaGlyph(mono: mono).frame(width: d * 0.26, height: d * 0.26)
-                    .rotationEffect(.degrees(-q))
-                    .offset(y: -r * 0.66).rotationEffect(.degrees(q))
-                Circle().fill(mono ? AnyShapeStyle(.primary) : AnyShapeStyle(gold)).frame(width: d * 0.09, height: d * 0.09)
+                // Kıble yönünde altın yay
+                Circle().trim(from: 0, to: 14.0 / 360)
+                    .stroke(goldS, style: StrokeStyle(lineWidth: max(1.5, S * 0.022), lineCap: .round))
+                    .frame(width: (R - 1) * 2, height: (R - 1) * 2)
+                    .rotationEffect(.degrees(-90 + q - 7))
+                ForEach(Array(["K", "D", "G", "B"].enumerated()), id: \.offset) { i, l in
+                    Text(T(l)).font(.system(size: S * 0.075, weight: .bold, design: .rounded))
+                        .foregroundStyle(i == 0 ? (mono ? AnyShapeStyle(Color.white) : AnyShapeStyle(QStyle.gold1)) : AnyShapeStyle(faint))
+                        .rotationEffect(.degrees(-Double(i) * 90))
+                        .offset(y: -(R - S * 0.15)).rotationEffect(.degrees(Double(i) * 90))
+                }
+                NeedleShape(baseR: hubR, tipR: tip - S * 0.06, halfW: S * 0.018)
+                    .fill(goldS).frame(width: S, height: S).rotationEffect(.degrees(q))
+                KaabaGlyph(mono: mono).frame(width: S * 0.11)
+                    .shadow(color: mono ? .clear : QStyle.gold1.opacity(0.45), radius: S * 0.03)
+                    .rotationEffect(.degrees(-q)).offset(y: -tip).rotationEffect(.degrees(q))
+                Circle()
+                    .fill(mono ? AnyShapeStyle(Color.clear) : AnyShapeStyle(RadialGradient(colors: [Color(hex: 0x1B1712), Color(hex: 0x0B0A08)], center: .center, startRadius: 0, endRadius: hubR)))
+                    .overlay(Circle().stroke(mono ? Color.white.opacity(0.6) : Color(hex: 0xD8B46A).opacity(0.55), lineWidth: 1))
+                    .frame(width: hubR * 2, height: hubR * 2)
+                if showCenter {
+                    VStack(spacing: hubR * 0.04) {
+                        Text("\(Int(q.rounded()))°").font(.system(size: hubR * 0.62, weight: .bold, design: .rounded))
+                            .foregroundStyle(mono ? Color.white : QStyle.ivory).monospacedDigit().minimumScaleFactor(0.6)
+                        if !dirText.isEmpty {
+                            Text(dirText.uppercased()).font(.system(size: hubR * 0.24, weight: .bold)).tracking(0.8)
+                                .foregroundStyle(mono ? AnyShapeStyle(Color.white) : AnyShapeStyle(QStyle.gold1)).lineLimit(1).minimumScaleFactor(0.6)
+                        }
+                    }
+                    .frame(width: hubR * 1.8)
+                }
             }
-            .frame(width: d, height: d)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(width: S, height: S)
+            .position(x: g.size.width / 2, y: g.size.height / 2)
         }
     }
 }
 
-/// Zümrüt gece gökyüzü + silik sekiz köşeli yıldız (Rub el Hizb) deseni
+/// Sıcak siyah zemin, ortada hafif altın ışıma
 struct QiblaBackground: View {
     var body: some View {
-        ZStack {
-            LinearGradient(colors: [Color(hex: 0x062A26), Color(hex: 0x0C4A3F), Color(hex: 0x14634F)], startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [Color(hex: 0xF5C451).opacity(0.22), .clear], center: .topTrailing, startRadius: 0, endRadius: 150)
-            ZStack {
-                RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.07), lineWidth: 1.5)
-                RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.07), lineWidth: 1.5).rotationEffect(.degrees(45))
-                Circle().stroke(.white.opacity(0.05), lineWidth: 1)
-            }
-            .frame(width: 110, height: 110)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).offset(x: 34, y: 34)
-            Canvas { ctx, size in
-                for (x, y, r) in [(0.12, 0.1, 1.0), (0.3, 0.06, 0.7), (0.52, 0.14, 0.9), (0.08, 0.32, 0.6), (0.9, 0.42, 0.7), (0.22, 0.88, 0.6)] {
-                    ctx.fill(Path(ellipseIn: CGRect(x: x * size.width, y: y * size.height, width: r * 2, height: r * 2)), with: .color(.white.opacity(0.55)))
-                }
-            }
-        }
+        RadialGradient(colors: [Color(hex: 0x2B251B), Color(hex: 0x13110D), Color(hex: 0x070605)], center: UnitPoint(x: 0.5, y: 0.45), startRadius: 0, endRadius: 130)
     }
 }
 
-/// Paneldeki küçük kıble kutusu
+/// Paneldeki kıble kutusu
 struct QiblaTile: View {
     let city: City
     var body: some View {
         let q = Qibla.bearing(lat: city.lat, lon: city.lon)
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
-                KaabaGlyph().frame(width: 12, height: 12)
-                Text(T("Kıble")).font(.system(size: 11, weight: .bold)).foregroundStyle(.white.opacity(0.9))
+        VStack(spacing: 4) {
+            HStack {
+                Text(T("Kıble").uppercased()).font(.system(size: 9, weight: .bold)).tracking(1.2).foregroundStyle(QStyle.gold1)
+                Spacer(minLength: 0)
             }
-            QiblaDial(q: q).frame(height: 62).padding(.vertical, 2)
-            Spacer(minLength: 0)
-            Text("\(Int(q.rounded()))°").font(.system(size: 18, weight: .bold, design: .rounded)).foregroundStyle(.white)
-            Text(Qibla.direction(q)).font(.system(size: 10, weight: .semibold)).foregroundStyle(Color(hex: 0xF5C451)).lineLimit(1).minimumScaleFactor(0.7)
+            QiblaDial(q: q, hub: 0.24)
+            Text(Qibla.direction(q)).font(.system(size: 10, weight: .semibold)).foregroundStyle(QStyle.ivory.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 }
@@ -831,46 +853,41 @@ struct QiblaWidgetView: View {
     let e: QiblaEntry
     var body: some View {
         let q = Qibla.bearing(lat: e.city.lat, lon: e.city.lon)
+        let km = Fmt.num(Qibla.distanceKm(lat: e.city.lat, lon: e.city.lon), 0) + " km"
         switch family {
         case .accessoryCircular:
-            QiblaDial(q: q, mono: true).padding(1)
-                .widgetAccentable()
-                .containerBackground(for: .widget) { AccessoryWidgetBackground() }
+            ZStack {
+                AccessoryWidgetBackground()
+                QiblaDial(q: q, mono: true, hub: 0.21).padding(1)
+            }
+            .widgetAccentable()
+            .containerBackground(for: .widget) { Color.clear }
         case .accessoryRectangular:
             HStack(spacing: 8) {
-                QiblaDial(q: q, mono: true).frame(width: 52, height: 52).widgetAccentable()
+                QiblaDial(q: q, mono: true, hub: 0.14, showCenter: false).frame(width: 56, height: 56).widgetAccentable()
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("Kıble")).font(.system(size: 14, weight: .bold))
-                    Text("\(Int(q.rounded()))° · \(Qibla.direction(q))").font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                    Text(T("Dokun, pusulayı aç")).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(T("Kıble").uppercased()).font(.system(size: 10, weight: .bold)).tracking(1).foregroundStyle(.secondary)
+                    Text("\(Int(q.rounded()))° \(Qibla.direction(q))").font(.system(size: 15, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text("\(T("Kâbe")) \(km)").font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             .containerBackground(for: .widget) { Color.clear }
         default:
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 5) {
-                    KaabaGlyph().frame(width: 14, height: 14)
-                    Text(T("Kıble")).font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
-                    Spacer(minLength: 2)
-                    Text(e.city.name).font(.system(size: 10, weight: .medium)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
-                }
-                Spacer(minLength: 4)
-                HStack(alignment: .center, spacing: 8) {
-                    QiblaDial(q: q).frame(width: 78, height: 78)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("\(Int(q.rounded()))°").font(.system(size: 26, weight: .bold, design: .rounded)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(Qibla.direction(q)).font(.system(size: 11, weight: .bold)).foregroundStyle(Color(hex: 0xF5C451)).lineLimit(2).minimumScaleFactor(0.7)
-                        Text(Fmt.num(Qibla.distanceKm(lat: e.city.lat, lon: e.city.lon), 0) + " km").font(.system(size: 10, weight: .medium)).foregroundStyle(.white.opacity(0.65)).lineLimit(1)
+            ZStack {
+                QiblaDial(q: q, hub: 0.21, dirText: Qibla.direction(q)).padding(14)
+                VStack {
+                    HStack(alignment: .top) {
+                        Text(T("Kıble").uppercased()).font(.system(size: 9, weight: .bold)).tracking(1.4).foregroundStyle(QStyle.gold1)
+                        Spacer()
+                        Text(e.city.name).font(.system(size: 9, weight: .semibold)).foregroundStyle(QStyle.ivory.opacity(0.55)).lineLimit(1).frame(maxWidth: 60, alignment: .trailing)
+                    }
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        Text(km).font(.system(size: 9, weight: .semibold)).foregroundStyle(QStyle.ivory.opacity(0.55)).monospacedDigit()
                     }
                 }
-                Spacer(minLength: 4)
-                HStack(spacing: 3) {
-                    Text(T("Pusulayı aç")).font(.system(size: 11, weight: .bold))
-                    Image(systemName: "chevron.right").font(.system(size: 9, weight: .heavy))
-                }
-                .foregroundStyle(Color(hex: 0x062A26))
-                .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(Color(hex: 0xF5C451), in: Capsule())
+                .padding(12)
             }
             .containerBackground(for: .widget) { QiblaBackground() }
         }
@@ -882,6 +899,7 @@ struct QiblaWidget: Widget {
         StaticConfiguration(kind: "kible", provider: QiblaProvider()) { e in
             QiblaWidgetView(e: e).widgetURL(URL(string: "rahimov://kible"))
         }
+        .contentMarginsDisabled()
         .configurationDisplayName(T("Kıble"))
         .description(T("Bulunduğun yere göre kıble açısı; dokununca pusula açılır."))
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
