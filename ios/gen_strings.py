@@ -1,5 +1,9 @@
 import json,sys
 S = {
+    "Widget teşhisi": ("Widget diagnostics", "Диагностика виджетов", "Vidcet diaqnostikası"),
+    "Henüz kayıt yok.": ("No entries yet.", "Записей пока нет.", "Hələ qeyd yoxdur."),
+    "Kopyala": ("Copy", "Копировать", "Kopyala"),
+    "Temizle": ("Clear", "Очистить", "Təmizlə"),
     "kaldı": ("left", "осталось", "qaldı"),
     "Kâbe": ("Kaaba", "Кааба", "Kəbə"),
     "Namaz · Hava · Kıble": ("Prayer · Weather · Qibla", "Намаз · Погода · Кибла", "Namaz · Hava · Qiblə"),

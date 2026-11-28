@@ -314,3 +314,30 @@ enum WX {
         }
     }
 }
+
+// MARK: - Widget teşhis kaydı
+
+/// Widget'ların adımlarını uygulama grubuna yazar; uygulamada Daha fazla > Hakkında > Widget teşhisi bölümünde görünür.
+enum WDiag {
+    private static let key = "diag.widget"
+    static func log(_ who: String, _ msg: String) {
+        let f = DateFormatter(); f.dateFormat = "dd.MM HH:mm:ss"
+        var lines = AppGroup.defaults.stringArray(forKey: key) ?? []
+        lines.append("\(f.string(from: Date())) \(who): \(msg)")
+        if lines.count > 60 { lines.removeFirst(lines.count - 60) }
+        AppGroup.defaults.set(lines, forKey: key)
+    }
+    static var lines: [String] { AppGroup.defaults.stringArray(forKey: key) ?? [] }
+    static func clear() { AppGroup.defaults.removeObject(forKey: key) }
+}
+
+/// Tek seferlik tamamlama: hangi yol önce biterse o kullanılır (ağ takılsa da widget zamanında veri alsın)
+final class Once<T>: @unchecked Sendable {
+    private let lock = NSLock(); private var done = false; private let f: (T) -> Void
+    init(_ f: @escaping (T) -> Void) { self.f = f }
+    func call(_ v: T) -> Bool {
+        lock.lock(); let first = !done; done = true; lock.unlock()
+        if first { f(v) }
+        return first
+    }
+}

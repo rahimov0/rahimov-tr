@@ -163,6 +163,7 @@ struct NamazProvider: TimelineProvider {
             points = Array(points.sorted().prefix(context.family == .systemLarge ? 4 : 14))
             let entries = points.map { NamazEntry(date: $0, s: PrayerState.compute(days: days, at: $0.addingTimeInterval(1), city: city.name)) }
             let next = days.isEmpty ? now.addingTimeInterval(900) : min((points.last ?? now).addingTimeInterval(60), now.addingTimeInterval(6 * 3600))
+            WDiag.log("namaz-\(context.family)", "tamam")
             completion(Timeline(entries: entries.isEmpty ? [placeholder(in: context)] : entries, policy: .after(next)))
         }
     }
@@ -351,6 +352,7 @@ struct MarketProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<MarketEntry>) -> Void) {
         Task {
             let m = await API.within(10) { try await API.market() } ?? API.cachedMarket ?? .placeholder
+            WDiag.log("doviz-\(context.family)", "tamam")
             completion(Timeline(entries: [MarketEntry(date: Date(), m: m)], policy: .after(Date().addingTimeInterval(15 * 60))))
         }
     }
@@ -445,6 +447,7 @@ struct WeatherProvider: TimelineProvider {
             var entries = [WeatherEntry(date: now, w: w, city: c.name)]
             let n = context.family == .systemLarge ? 2 : context.family == .systemMedium ? 6 : 12
             for (k, d) in (w.hours.isEmpty ? [] : nextHours(min(n, w.hours.count))).enumerated() { entries.append(WeatherEntry(date: d, w: w.advanced(hours: k + 1), city: c.name)) }
+            WDiag.log("hava-\(context.family)", "tamam")
             completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(30 * 60))))
         }
     }
@@ -574,25 +577,37 @@ struct PanelProvider: TimelineProvider {
     }
     func getSnapshot(in context: Context, completion: @escaping (PanelEntry) -> Void) { completion(placeholder(in: context)) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<PanelEntry>) -> Void) {
-        let f = context.family
-        Task { completion(await build(family: f)) }
+        let f = context.family, tag = "panel-\(third == .kible ? "kible" : "doviz")-\(f)"
+        WDiag.log(tag, "başladı")
+        let once = Once<Timeline<PanelEntry>>(completion)
+        Task {
+            let t = await build(family: f, tag: tag)
+            if once.call(t) { WDiag.log(tag, "tamam: \(t.entries.count) kayıt") } else { WDiag.log(tag, "geç bitti (yedek kullanıldı)") }
+        }
+        // 8 sn içinde bitmezse kayıtlı veriyle hemen göster
+        DispatchQueue.global().asyncAfter(deadline: .now() + 8) {
+            let e = placeholder(in: context)
+            if once.call(Timeline(entries: [e], policy: .after(Date().addingTimeInterval(5 * 60)))) { WDiag.log(tag, "zaman aşımı → kayıtlı veri") }
+        }
     }
-    private func build(family: WidgetFamily) async -> Timeline<PanelEntry> {
+    private func build(family: WidgetFamily, tag: String) async -> Timeline<PanelEntry> {
         let c = await WidgetCity.resolve()
+        WDiag.log(tag, "konum: \(c.name)")
         async let m = API.within(10) { try await API.market() }
         async let w = API.within(10) { try await API.weather(c) }
         async let d = API.within(10) { try await API.prayerDays(c, days: 3) }
         let market = await m ?? API.cachedMarket ?? .placeholder
         let weather = await w ?? API.cachedWeather ?? .placeholder
         let days = await d ?? []
+        WDiag.log(tag, "veri: döviz \(market.rates.count), saat \(weather.hours.count), gün \(days.count)")
         let now = Date()
         // Namaz vakitleri (24 saat) ve saat başları (12 saat) önceden hazırlanır: iOS yenilemeyi geciktirse de widget doğru kalır
         let big = family == .systemLarge
-        let hours = weather.hours.isEmpty || big ? [] : nextHours(min(12, weather.hours.count), from: now)
+        let hours = weather.hours.isEmpty || big ? [] : nextHours(min(4, weather.hours.count), from: now)
         var points = [now] + hours
-        for dd in days { points += dd.times.filter { $0 > now && $0 < now.addingTimeInterval((big ? 8 : 24) * 3600) } }
+        for dd in days { points += dd.times.filter { $0 > now && $0 < now.addingTimeInterval((big ? 8 : 14) * 3600) } }
         // Büyük boyutta en fazla 4 kayıt: her kaydın görüntüsü önceden hazırlanıyor, fazlası bellek sınırını aşıp widget'ı boş bırakıyor
-        let entries = Array(Array(Set(points)).sorted().prefix(big ? 4 : 40)).map { t -> PanelEntry in
+        let entries = Array(Array(Set(points)).sorted().prefix(big ? 4 : 10)).map { t -> PanelEntry in
             let k = hours.lastIndex { $0 <= t }.map { $0 + 1 } ?? 0
             return PanelEntry(date: t, m: market, w: weather.advanced(hours: k), p: PrayerState.compute(days: days, at: t.addingTimeInterval(1), city: c.name), city: c, third: third)
         }
@@ -604,6 +619,7 @@ struct PanelView: View {
     @Environment(\.widgetFamily) var family
     let e: PanelEntry
     var body: some View {
+        let _ = WDiag.log("panel-\(family)", "çiziliyor \(Fmt.time(e.date))")
         if family == .accessoryRectangular { lockRect } else if family == .accessoryInline { lockInline } else { home }
     }
 
@@ -755,6 +771,7 @@ struct QiblaProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<QiblaEntry>) -> Void) {
         Task {
             let c = await WidgetCity.resolve()
+            WDiag.log("kible-\(context.family)", "tamam")
             completion(Timeline(entries: [QiblaEntry(date: Date(), city: c)], policy: .after(Date().addingTimeInterval(3 * 3600))))
         }
     }

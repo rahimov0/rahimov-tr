@@ -92,6 +92,17 @@ struct SettingsView: View {
                     }
                 } header: { Text(T("Veri kaynakları")) } footer: { Text(T("Veriler bilgilendirme amaçlıdır; yatırım tavsiyesi değildir. Lisanslar ve ayrıntılar için kaynağa dokun.")) }
 
+                Section {
+                    DisclosureGroup(T("Widget teşhisi")) {
+                        let lines = WDiag.lines.reversed()
+                        if lines.isEmpty { Text(T("Henüz kayıt yok.")).foregroundStyle(.secondary) }
+                        ForEach(Array(lines.prefix(30).enumerated()), id: \.offset) { _, l in
+                            Text(l).font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
+                        }
+                        Button(T("Kopyala")) { UIPasteboard.general.string = WDiag.lines.joined(separator: "\n") }
+                        Button(T("Temizle"), role: .destructive) { WDiag.clear() }
+                    }
+                }
                 Section(T("Hakkında")) {
                     Link(destination: URL(string: "https://rahimov.tr" + Lang.current.sitePrefix + "/gizlilik/")!) { Label(T("Gizlilik Politikası"), systemImage: "hand.raised.fill") }
                     Link(destination: URL(string: "https://rahimov.tr" + Lang.current.sitePrefix + "/iletisim/")!) { Label(T("İletişim"), systemImage: "envelope.fill") }
