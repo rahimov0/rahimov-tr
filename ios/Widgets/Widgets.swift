@@ -160,7 +160,7 @@ struct NamazProvider: TimelineProvider {
             let now = Date()
             var points = [now]
             for d in days { points += d.times.filter { $0 > now } }
-            points = Array(points.sorted().prefix(14))
+            points = Array(points.sorted().prefix(context.family == .systemLarge ? 7 : 14))
             let entries = points.map { NamazEntry(date: $0, s: PrayerState.compute(days: days, at: $0.addingTimeInterval(1), city: city.name)) }
             let next = days.isEmpty ? now.addingTimeInterval(900) : min((points.last ?? now).addingTimeInterval(60), now.addingTimeInterval(6 * 3600))
             completion(Timeline(entries: entries.isEmpty ? [placeholder(in: context)] : entries, policy: .after(next)))
@@ -199,6 +199,20 @@ struct PrayerRow: View {
         .padding(.horizontal, big ? 12 : 7).padding(.vertical, big ? 7 : 2.5)
         .background(.white.opacity(isNext ? 0.24 : 0), in: RoundedRectangle(cornerRadius: big ? 10 : 7))
         .foregroundStyle(.white.opacity(isNext ? 1 : 0.85))
+    }
+}
+
+/// Kalan süre, küçük: "10:06:59 kaldı"
+struct Remaining: View {
+    let from: Date; let to: Date; var size: CGFloat = 11
+    var body: some View {
+        if to > from {
+            HStack(spacing: 3) {
+                Text(timerInterval: from...to, countsDown: true).monospacedDigit().fixedSize()
+                Text(T("kaldı"))
+            }
+            .font(.system(size: size, weight: .semibold)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+        }
     }
 }
 
@@ -244,10 +258,11 @@ struct NamazView: View {
                     Image(systemName: s.ramadan ? "moon.stars.fill" : (Prayer(rawValue: s.nextIndex)?.symbol ?? "moon.fill")).symbolRenderingMode(.hierarchical)
                     Text(s.city).lineLimit(1)
                 }.font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.9))
-                Text(s.targetName).font(.system(size: 15, weight: .bold)).foregroundStyle(.white).lineLimit(1).padding(.top, 4)
-                if let t = s.target { Countdown(from: e.date, to: t, size: 26) }
+                Text(Prayer(rawValue: s.nextIndex)?.name ?? s.targetName).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.9)).lineLimit(1).padding(.top, 4)
+                Text(nextTime).font(.system(size: 30, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
-                PrayerProgress(s: s).frame(width: 84)
+                if let t = s.target { Remaining(from: e.date, to: t).padding(.bottom, 3) }
+                PrayerProgress(s: s).frame(width: 96)
                 Text(s.hijri.isEmpty ? nextTime : s.hijri).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1).padding(.top, 3)
             }
             .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
@@ -259,8 +274,9 @@ struct NamazView: View {
                     Text(s.city).font(.system(size: 13, weight: .bold)).foregroundStyle(.white).lineLimit(1)
                     Text(s.hijri.isEmpty ? s.hijriDate : s.hijri).font(.system(size: 11, weight: .medium)).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
                     Spacer(minLength: 0)
-                    Text(s.targetName).font(.system(size: 14, weight: .bold)).foregroundStyle(.white).lineLimit(1)
-                    if let t = s.target { Countdown(from: e.date, to: t, size: 28) }
+                    Text(Prayer(rawValue: s.nextIndex)?.name ?? s.targetName).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+                    Text(nextTime).font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                    if let t = s.target { Remaining(from: e.date, to: t).padding(.top, 2) }
                     PrayerProgress(s: s).frame(maxWidth: 120).padding(.top, 3)
                 }
                 .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
@@ -288,11 +304,11 @@ struct NamazView: View {
                     if !s.hijri.isEmpty { Text(s.hijri).font(.system(size: 12, weight: .bold)).foregroundStyle(hexWarm).padding(.horizontal, 8).padding(.vertical, 4).background(.black.opacity(0.25), in: Capsule()) }
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(s.targetName).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
-                    HStack(alignment: .firstTextBaseline) {
-                        if let t = s.target { Countdown(from: e.date, to: t, size: 38) }
+                    Text(Prayer(rawValue: s.nextIndex)?.name ?? s.targetName).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white.opacity(0.9))
+                    HStack(alignment: .lastTextBaseline) {
+                        Text(nextTime).font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(.white)
                         Spacer()
-                        Text(nextTime).font(.system(size: 17, weight: .semibold)).monospacedDigit().foregroundStyle(.white.opacity(0.9))
+                        if let t = s.target { Remaining(from: e.date, to: t, size: 13) }
                     }
                     PrayerProgress(s: s).padding(.top, 2)
                 }
@@ -427,7 +443,8 @@ struct WeatherProvider: TimelineProvider {
             let w = await API.within(10) { try await API.weather(c) } ?? API.cachedWeather ?? .placeholder
             let now = Date()
             var entries = [WeatherEntry(date: now, w: w, city: c.name)]
-            for (k, d) in (w.hours.isEmpty ? [] : nextHours(min(12, w.hours.count))).enumerated() { entries.append(WeatherEntry(date: d, w: w.advanced(hours: k + 1), city: c.name)) }
+            let n = context.family == .systemLarge ? 3 : context.family == .systemMedium ? 6 : 12
+            for (k, d) in (w.hours.isEmpty ? [] : nextHours(min(n, w.hours.count))).enumerated() { entries.append(WeatherEntry(date: d, w: w.advanced(hours: k + 1), city: c.name)) }
             completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(30 * 60))))
         }
     }
@@ -557,9 +574,10 @@ struct PanelProvider: TimelineProvider {
     }
     func getSnapshot(in context: Context, completion: @escaping (PanelEntry) -> Void) { completion(placeholder(in: context)) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<PanelEntry>) -> Void) {
-        Task { completion(await build()) }
+        let f = context.family
+        Task { completion(await build(family: f)) }
     }
-    private func build() async -> Timeline<PanelEntry> {
+    private func build(family: WidgetFamily) async -> Timeline<PanelEntry> {
         let c = await WidgetCity.resolve()
         async let m = API.within(10) { try await API.market() }
         async let w = API.within(10) { try await API.weather(c) }
@@ -569,9 +587,10 @@ struct PanelProvider: TimelineProvider {
         let days = await d ?? []
         let now = Date()
         // Namaz vakitleri (24 saat) ve saat başları (12 saat) önceden hazırlanır: iOS yenilemeyi geciktirse de widget doğru kalır
-        let hours = weather.hours.isEmpty ? [] : nextHours(min(12, weather.hours.count), from: now)
+        let big = family == .systemLarge
+        let hours = weather.hours.isEmpty ? [] : nextHours(min(big ? 3 : 12, weather.hours.count), from: now)
         var points = [now] + hours
-        for dd in days { points += dd.times.filter { $0 > now && $0 < now.addingTimeInterval(24 * 3600) } }
+        for dd in days { points += dd.times.filter { $0 > now && $0 < now.addingTimeInterval((big ? 12 : 24) * 3600) } }
         let entries = Array(Set(points)).sorted().map { t -> PanelEntry in
             let k = hours.lastIndex { $0 <= t }.map { $0 + 1 } ?? 0
             return PanelEntry(date: t, m: market, w: weather.advanced(hours: k), p: PrayerState.compute(days: days, at: t.addingTimeInterval(1), city: c.name), city: c, third: third)
