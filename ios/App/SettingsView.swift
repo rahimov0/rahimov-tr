@@ -14,6 +14,8 @@ struct SettingsView: View {
     @State private var sahur = Notif.sahurBefore
     @State private var denied = false
     @State private var remindSound = Notif.remindSound
+    @State private var versionTaps = 0
+    @State private var showDiag = false
     @State private var playing = false
 
     var body: some View {
@@ -92,6 +94,7 @@ struct SettingsView: View {
                     }
                 } header: { Text(T("Veri kaynakları")) } footer: { Text(T("Veriler bilgilendirme amaçlıdır; yatırım tavsiyesi değildir. Lisanslar ve ayrıntılar için kaynağa dokun.")) }
 
+                if showDiag {
                 Section {
                     DisclosureGroup(T("Widget teşhisi")) {
                         let lines = WDiag.lines.reversed()
@@ -103,10 +106,14 @@ struct SettingsView: View {
                         Button(T("Temizle"), role: .destructive) { WDiag.clear() }
                     }
                 }
+                }
                 Section(T("Hakkında")) {
                     Link(destination: URL(string: "https://rahimov.tr" + Lang.current.sitePrefix + "/gizlilik/")!) { Label(T("Gizlilik Politikası"), systemImage: "hand.raised.fill") }
                     Link(destination: URL(string: "https://rahimov.tr" + Lang.current.sitePrefix + "/iletisim/")!) { Label(T("İletişim"), systemImage: "envelope.fill") }
+                    // Gizli teşhis ekranı: sürüm satırına 7 kez dokun
                     LabeledContent(T("Sürüm"), value: (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "")
+                        .contentShape(Rectangle())
+                        .onTapGesture { versionTaps += 1; if versionTaps >= 7 { versionTaps = 0; withAnimation { showDiag.toggle() } } }
                 }
             }
             .navigationTitle(T("Daha fazla"))
