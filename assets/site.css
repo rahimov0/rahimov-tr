@@ -738,3 +738,15 @@ footer { border-top: 1px solid var(--line); padding: 48px 0 56px; margin-top: 8p
 .in-app .app-qibla{margin-left:8px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 /* Mobil: şehir penceresi ekrandan taşmasın */
 @media (max-width: 680px) { .today { position: relative; } .citypop { position: static; } .citypop-body { left: 0; right: 0; width: auto; } }
+
+/* Döviz grafiği: katlanır */
+.chart-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+.chart-fold > summary::-webkit-details-marker { display: none; }
+.chart-fold > summary .icon { width: 20px; height: 20px; color: var(--accent); }
+.chart-fold > summary::after { content: ""; margin-left: 8px; width: 9px; height: 9px; border-right: 2px solid var(--text-3); border-bottom: 2px solid var(--text-3); transform: rotate(45deg) translateY(-3px); transition: transform .2s; }
+.chart-fold[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.chart-sum-hint { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--text-3); }
+.chart-fold[open] > summary { margin-bottom: 14px; }
+/* Namaz: "Sıradaki" etiketi saatin üstüne binmesin */
+.pray { padding-bottom: 40px; }
+.pray em { bottom: 10px; font-size: 10.5px; padding: 2px 7px; }

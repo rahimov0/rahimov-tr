@@ -382,7 +382,8 @@ PAGES["/doviz/"] = dict(page="doviz", title="Döviz kurları ve döviz çevirici
       </div>
   </div>
 
-  <div class="b chart-card" style="margin-top:var(--gap)">
+  <details class="b chart-card chart-fold" id="ch-fold" style="margin-top:var(--gap)">
+    <summary class="chart-sum">{icon('i-fx')}<span>Kur grafiği</span><span class="chart-sum-hint">1 ay · 3 ay · 1 yıl</span></summary>
     <div class="chart-head">
       <div><h2 class="chart-title"><span id="ch-name">Dolar</span> / TL</h2><p class="b-sub num" id="ch-stats">&nbsp;</p></div>
       <div class="chart-ctrl">
@@ -392,7 +393,7 @@ PAGES["/doviz/"] = dict(page="doviz", title="Döviz kurları ve döviz çevirici
     </div>
     <div class="chart-box" id="ch-box"><svg class="chart" id="fx-chart" role="img" aria-label="Kur grafiği" preserveAspectRatio="none"></svg></div>
     <p class="muted" style="font-size:13px;margin-top:8px">Grafik merkez bankalarının günlük referans kurlarını gösterir; bu listede olmayan para birimlerinde (ör. AZN, SAR) açık döviz arşivinden daha seyrek noktalarla çizilir. Üzerinde gezinerek ya da parmağını kaydırarak gün gün değeri gör. Grafik düğmeleri favorilerinden gelir.</p>
-  </div>
+  </details>
 
   <div class="list-head">
     <div><h2>Tüm kurlar</h2><p class="b-sub">Yıldıza dokunarak favorilerine ekle; satıra dokununca çeviriciye geçer.</p></div>

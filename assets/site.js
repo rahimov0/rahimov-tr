@@ -665,6 +665,12 @@
       b.addEventListener('click', function () { $$('#ch-range .seg-btn').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); chDays = +b.dataset.d; draw(); });
     });
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
+    /* Grafik istenince açılır; tercih hatırlanır */
+    var fold = $('#ch-fold');
+    if (fold) {
+      if (load('rahimov.chartOpen')) fold.open = true;
+      fold.addEventListener('toggle', function () { save('rahimov.chartOpen', fold.open); if (fold.open) setTimeout(draw, 30); });
+    }
     chips();
     fxHistory(FAV.concat(chCur)).then(function (h) { hist = h; draw(); majors(); }).catch(function () { setText('#ch-stats', L('Grafik verisi alınamadı.')); });
     loadFin(); setInterval(loadFin, 120000);

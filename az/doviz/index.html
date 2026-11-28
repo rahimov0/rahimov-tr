@@ -33,7 +33,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="/assets/site.css?v=a6d1498d" rel="stylesheet"/>
+<link href="/assets/site.css?v=790d3729" rel="stylesheet"/>
 </head>
 <body data-page="doviz">
 <svg aria-hidden="true" focusable="false" height="0" style="position:absolute" width="0"><defs>
@@ -139,7 +139,8 @@
 <div aria-label="Seçilmiş məzənnələr" class="fx-majors" id="fx-majors"></div>
 </div>
 </div>
-<div class="b chart-card" style="margin-top:var(--gap)">
+<details class="b chart-card chart-fold" id="ch-fold" style="margin-top:var(--gap)">
+<summary class="chart-sum"><svg aria-hidden="true" class="icon"><use href="#i-fx"></use></svg><span>Məzənnə qrafiki</span><span class="chart-sum-hint">1 ay · 3 ay · 1 il</span></summary>
 <div class="chart-head">
 <div><h2 class="chart-title"><span id="ch-name">Dollar</span> / TRY</h2><p class="b-sub num" id="ch-stats"> </p></div>
 <div class="chart-ctrl">
@@ -149,7 +150,7 @@
 </div>
 <div class="chart-box" id="ch-box"><svg aria-label="Kur grafiği" class="chart" id="fx-chart" preserveaspectratio="none" role="img"></svg></div>
 <p class="muted" style="font-size:13px;margin-top:8px">Qrafik mərkəzi bankların gündəlik istinad məzənnələrini göstərir; bu siyahıda olmayan valyutalar üçün (məs. AZN, SAR) açıq valyuta arxivindən daha seyrək nöqtələrlə çəkilir. Gün-gün dəyəri görmək üçün üzərində gəz və ya barmağını sürüşdür. Qrafik düymələri seçilmişlərindən gəlir.</p>
-</div>
+</details>
 <div class="list-head">
 <div><h2>Bütün məzənnələr</h2><p class="b-sub">Seçilmişlərə əlavə etmək üçün ulduza toxun; sətrə toxunanda çeviriciyə keçir.</p></div>
 <div class="list-tools"><input aria-label="Valyuta axtar" class="input" id="fx-search" placeholder="Axtar: dollar, AZN, riyal…" type="search"/><select aria-label="Sırala" class="select sort-m" id="fx-sort"><option value="">Sırala: əvvəlcə seçilmişlər</option><option value="c:-1">Ən çox yüksələn</option><option value="c:1">Ən çox düşən</option><option value="spr:1">Ən dar spred</option><option value="code:1">Koda görə (A–Z)</option></select></div>
@@ -198,8 +199,8 @@
 <p class="foot-bottom">© 2026 Kanan Rahimov · rahimov.tr — Buradakı qiymət, hava, zəlzələ və namaz vaxtı məlumatları üçüncü tərəf mənbələrdən alınır, məlumat xarakteri daşıyır və gecikə bilər. İnvestisiya tövsiyəsi deyil.</p>
 </div>
 </footer>
-<script defer="" src="/assets/i18n.js?v=5b3dd4fc"></script>
-<script defer="" src="/assets/site.js?v=8af54c4b"></script>
+<script defer="" src="/assets/i18n.js?v=567839e3"></script>
+<script defer="" src="/assets/site.js?v=d02af564"></script>
 <script>(function(){var E=[];window.addEventListener('error',function(e){E.push((e.message||'hata')+(e.filename?' @'+e.filename.split('/').pop()+':'+e.lineno:''));});
 window.addEventListener('load',function(){setTimeout(function(){if(!document.querySelector('.skeleton'))return;var d=document.createElement('div');
 d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;font:12px/1.4 sans-serif';
