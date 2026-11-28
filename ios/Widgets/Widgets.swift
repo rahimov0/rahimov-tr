@@ -160,7 +160,7 @@ struct NamazProvider: TimelineProvider {
             let now = Date()
             var points = [now]
             for d in days { points += d.times.filter { $0 > now } }
-            points = Array(points.sorted().prefix(context.family == .systemLarge ? 7 : 14))
+            points = Array(points.sorted().prefix(context.family == .systemLarge ? 4 : 14))
             let entries = points.map { NamazEntry(date: $0, s: PrayerState.compute(days: days, at: $0.addingTimeInterval(1), city: city.name)) }
             let next = days.isEmpty ? now.addingTimeInterval(900) : min((points.last ?? now).addingTimeInterval(60), now.addingTimeInterval(6 * 3600))
             completion(Timeline(entries: entries.isEmpty ? [placeholder(in: context)] : entries, policy: .after(next)))
@@ -443,7 +443,7 @@ struct WeatherProvider: TimelineProvider {
             let w = await API.within(10) { try await API.weather(c) } ?? API.cachedWeather ?? .placeholder
             let now = Date()
             var entries = [WeatherEntry(date: now, w: w, city: c.name)]
-            let n = context.family == .systemLarge ? 3 : context.family == .systemMedium ? 6 : 12
+            let n = context.family == .systemLarge ? 2 : context.family == .systemMedium ? 6 : 12
             for (k, d) in (w.hours.isEmpty ? [] : nextHours(min(n, w.hours.count))).enumerated() { entries.append(WeatherEntry(date: d, w: w.advanced(hours: k + 1), city: c.name)) }
             completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(30 * 60))))
         }
@@ -588,10 +588,11 @@ struct PanelProvider: TimelineProvider {
         let now = Date()
         // Namaz vakitleri (24 saat) ve saat başları (12 saat) önceden hazırlanır: iOS yenilemeyi geciktirse de widget doğru kalır
         let big = family == .systemLarge
-        let hours = weather.hours.isEmpty ? [] : nextHours(min(big ? 3 : 12, weather.hours.count), from: now)
+        let hours = weather.hours.isEmpty || big ? [] : nextHours(min(12, weather.hours.count), from: now)
         var points = [now] + hours
-        for dd in days { points += dd.times.filter { $0 > now && $0 < now.addingTimeInterval((big ? 12 : 24) * 3600) } }
-        let entries = Array(Set(points)).sorted().map { t -> PanelEntry in
+        for dd in days { points += dd.times.filter { $0 > now && $0 < now.addingTimeInterval((big ? 8 : 24) * 3600) } }
+        // Büyük boyutta en fazla 4 kayıt: her kaydın görüntüsü önceden hazırlanıyor, fazlası bellek sınırını aşıp widget'ı boş bırakıyor
+        let entries = Array(Array(Set(points)).sorted().prefix(big ? 4 : 40)).map { t -> PanelEntry in
             let k = hours.lastIndex { $0 <= t }.map { $0 + 1 } ?? 0
             return PanelEntry(date: t, m: market, w: weather.advanced(hours: k), p: PrayerState.compute(days: days, at: t.addingTimeInterval(1), city: c.name), city: c, third: third)
         }
