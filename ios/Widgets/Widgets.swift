@@ -631,15 +631,27 @@ struct PanelView: View {
         return VStack(spacing: 6) {
             HStack(spacing: 6) {
                 // Namaz
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(e.p.targetName).font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
-                    if let t = e.p.target { Countdown(from: e.date, to: t, size: 22) }
+                // Üstte vaktin adı ve saati; kalan süre küçük harfle çubuğun üstünde
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(Prayer(rawValue: e.p.nextIndex)?.name ?? e.p.targetName).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                    if let t = e.p.target {
+                        Text(Fmt.time(t)).font(.system(size: 26, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.25), radius: 2, y: 1).lineLimit(1).minimumScaleFactor(0.7)
+                    }
                     Spacer(minLength: 0)
+                    if let t = e.p.target, t > e.date {
+                        HStack(spacing: 3) {
+                            Text(timerInterval: e.date...t, countsDown: true).monospacedDigit().fixedSize()
+                            Text(T("kaldı"))
+                        }
+                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+                        .padding(.bottom, 3)
+                    }
                     PrayerProgress(s: e.p)
-                    Text(e.p.city).font(.caption2).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                    Text(e.p.city).font(.system(size: 10)).foregroundStyle(.white.opacity(0.7)).lineLimit(1).padding(.top, 3)
                 }
                 .padding(10).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(PrayerSky(phase: e.p.phase, ramadan: e.p.ramadan, mosqueScale: 0.5).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)))
+                .background(PrayerSky(phase: e.p.phase, ramadan: e.p.ramadan, mosqueScale: 0.42, celestialRight: true).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)))
                 // Hava
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .top, spacing: 2) {

@@ -70,6 +70,7 @@ struct PrayerSky: View {
     let ramadan: Bool
     var mosqueScale: CGFloat = 0.62   // silüetin widget yüksekliğine oranı
     var mosqueAlign: Alignment = .bottomTrailing
+    var celestialRight = false        // dar kutularda ay/güneş sağ üstte dursun, yazının üstüne binmesin
 
     private var night: Bool { phase == 5 || phase == 0 }
     private var stops: [Color] {
@@ -130,7 +131,7 @@ struct PrayerSky: View {
                 .foregroundStyle(hex(0xFFE7A3))
                 .shadow(color: hex(0xFFE7A3).opacity(0.6), radius: 8)
                 .rotationEffect(.degrees(-20))
-                .position(x: W * 0.5, y: H * 0.2)
+                .position(x: W * (celestialRight ? 0.84 : 0.5), y: H * (celestialRight ? 0.16 : 0.2))
                 .opacity(0.9)
         } else {
             let pos: CGPoint = {
@@ -146,7 +147,7 @@ struct PrayerSky: View {
                 Circle().fill(RadialGradient(colors: [col.opacity(0.55), .clear], center: .center, startRadius: 0, endRadius: H * 0.32)).frame(width: H * 0.64, height: H * 0.64)
                 Circle().fill(col).frame(width: H * 0.13, height: H * 0.13)
             }
-            .position(pos)
+            .position(celestialRight ? CGPoint(x: W * 0.86, y: phase == 4 || phase == 1 ? H * 0.62 : H * 0.16) : pos)
         }
     }
 

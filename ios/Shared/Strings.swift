@@ -138,6 +138,7 @@ enum Strings {
         "en düşük": ["en": "low", "ru": "мин.", "az": "ən aşağı"],
         "en yüksek": ["en": "high", "ru": "макс.", "az": "ən yüksək"],
         "iOS varsayılanı": ["en": "iOS default", "ru": "Стандартный iOS", "az": "iOS standartı"],
+        "kaldı": ["en": "left", "ru": "осталось", "az": "qaldı"],
         "Çeyrek altın": ["en": "Quarter gold", "ru": "Четверть золота", "az": "Çeyrək qızıl"],
         "Çisenti": ["en": "Drizzle", "ru": "Морось", "az": "Çiskin"],
         "Önceden hatırlat": ["en": "Remind me early", "ru": "Напомнить заранее", "az": "Əvvəlcədən xatırlat"],

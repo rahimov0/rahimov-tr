@@ -1,5 +1,6 @@
 import json,sys
 S = {
+    "kaldı": ("left", "осталось", "qaldı"),
     "Kâbe": ("Kaaba", "Кааба", "Kəbə"),
     "Namaz · Hava · Kıble": ("Prayer · Weather · Qibla", "Намаз · Погода · Кибла", "Namaz · Hava · Qiblə"),
     "Namaz, hava ve kıble bir arada.": ("Prayer times, weather and qibla together.", "Намаз, погода и кибла вместе.", "Namaz, hava və qiblə bir yerdə."),
