@@ -81,7 +81,6 @@ struct FxCard: View {
     var body: some View {
         let usd = m.rates["USD"], gra = m.rates["GRA"]
         VStack(alignment: .leading, spacing: compact ? 3 : 4) {
-            let _ = WDiag.log("kutu", "doviz")
             HStack(spacing: 5) {
                 CoinBadge(text: "$", size: compact ? 16 : 18)
                 Text(T("Dolar")).font(.system(size: compact ? 11 : 12, weight: .semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
@@ -619,7 +618,6 @@ struct PanelView: View {
     @Environment(\.widgetFamily) var family
     let e: PanelEntry
     var body: some View {
-        let _ = WDiag.log("panel-\(family)", "çiziliyor \(Fmt.time(e.date))")
         if family == .accessoryRectangular { lockRect } else if family == .accessoryInline { lockInline } else { home }
     }
 
@@ -669,7 +667,6 @@ struct PanelView: View {
                 // Namaz
                 // Üstte vaktin adı ve saati; kalan süre küçük harfle çubuğun üstünde
                 VStack(alignment: .leading, spacing: 0) {
-                    let _ = WDiag.log("panel-kutu", "namaz")
                     Text(Prayer(rawValue: e.p.nextIndex)?.name ?? e.p.targetName).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
                     if let t = e.p.target {
                         Text(Fmt.time(t)).font(.system(size: 26, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(.white)
@@ -686,7 +683,6 @@ struct PanelView: View {
                 .background(PrayerSky(phase: e.p.phase, ramadan: e.p.ramadan, mosqueScale: 0.42, celestialRight: true).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)))
                 // Hava
                 VStack(alignment: .leading, spacing: 2) {
-                    let _ = WDiag.log("panel-kutu", "hava")
                     HStack(alignment: .top, spacing: 2) {
                         Text("\(Int(e.w.temp.rounded()))°").font(.system(size: 26, weight: .bold, design: .rounded)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
                         Spacer(minLength: 0)
@@ -883,7 +879,6 @@ struct QiblaTile: View {
     var body: some View {
         let q = Qibla.bearing(lat: city.lat, lon: city.lon)
         VStack(spacing: 4) {
-            let _ = WDiag.log("kutu", "kible")
             HStack {
                 Text(T("Kıble").uppercased()).font(.system(size: 9, weight: .bold)).tracking(1.2).foregroundStyle(QStyle.gold1)
                 Spacer(minLength: 0)
