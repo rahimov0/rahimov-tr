@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       device: { description: "Simülatör adı (parça eşleşir)", default: "iPad Pro 13-inch" }
+permissions:
+  contents: write
 jobs:
   shots:
     runs-on: macos-26
@@ -45,5 +47,12 @@ jobs:
             xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/shots/ipad-$t.png"
           done
           ls -la $RUNNER_TEMP/shots
+      - name: Görüntüleri ekran-goruntuleri dalına kaydet
+        working-directory: ${{ runner.temp }}/shots
+        run: |
+          git init -q && git checkout -q -b ekran-goruntuleri
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -qm "iPad ekran görüntüleri"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ekran-goruntuleri
       - uses: actions/upload-artifact@v4
         with: { name: ekran-goruntuleri, path: "${{ runner.temp }}/shots" }
