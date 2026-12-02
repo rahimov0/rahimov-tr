@@ -5,7 +5,7 @@ import BackgroundTasks
 @main
 struct RahimovApp: App {
     @Environment(\.scenePhase) private var phase
-    @State private var tab = "panel"
+    @State private var tab = UserDefaults.standard.string(forKey: "uiTab") ?? "panel"
     @State private var backgroundAt: Date?
 
     var body: some Scene {
@@ -105,7 +105,9 @@ struct MarketTab: View {
                 Text(T("Kripto")).tag("kripto")
             }
             .pickerStyle(.segmented)
+            .frame(maxWidth: 520)                       // iPad'de ekran boyu uzamasın
             .padding(.horizontal, 16).padding(.vertical, 8)
+            .frame(maxWidth: .infinity)
             .background(Color(uiColor: .systemBackground))
             ZStack {
                 WebTab(id: "piyasa:doviz", path: "/doviz/").opacity(segment == "doviz" ? 1 : 0).allowsHitTesting(segment == "doviz")

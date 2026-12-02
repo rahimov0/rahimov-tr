@@ -116,6 +116,9 @@ struct SettingsView: View {
                         .onTapGesture { versionTaps += 1; if versionTaps >= 7 { versionTaps = 0; withAnimation { showDiag.toggle() } } }
                 }
             }
+            .frame(maxWidth: 760)                                   // iPad: ortada okunaklı genişlik
+            .frame(maxWidth: .infinity)
+            .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle(T("Daha fazla"))
             .navigationDestination(for: String.self) { d in
                 Group {

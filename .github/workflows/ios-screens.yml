@@ -1,0 +1,49 @@
+name: iOS ekran görüntüleri
+on:
+  workflow_dispatch:
+    inputs:
+      device: { description: "Simülatör adı (parça eşleşir)", default: "iPad Pro 13-inch" }
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 50
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)" && xcodebuild -version
+      - name: XcodeGen
+        run: brew install xcodegen && xcodegen generate
+      - name: Simülatör seç ve aç
+        run: |
+          UDID=$(xcrun simctl list devices available | grep "${{ inputs.device }}" | head -1 | grep -oE '[0-9A-F-]{36}')
+          echo "Cihaz: $(xcrun simctl list devices available | grep "${{ inputs.device }}" | head -1)"
+          test -n "$UDID"
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Derle
+        run: |
+          set -o pipefail
+          xcodebuild -project Rahimov.xcodeproj -scheme Rahimov -configuration Release \
+            -destination "id=$UDID" -derivedDataPath $RUNNER_TEMP/dd CODE_SIGNING_ALLOWED=NO build \
+            | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          ls $RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/Rahimov.app
+      - name: Kur ve görüntü al
+        run: |
+          APP=$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/Rahimov.app
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl location "$UDID" set 41.0082,28.9784 || true
+          xcrun simctl privacy "$UDID" grant location tr.rahimov.app || true
+          xcrun simctl privacy "$UDID" grant location-always tr.rahimov.app || true
+          xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiBars 3 --batteryState charged --batteryLevel 100 || true
+          mkdir -p $RUNNER_TEMP/shots
+          for t in panel piyasa hava namaz daha; do
+            xcrun simctl terminate "$UDID" tr.rahimov.app || true
+            xcrun simctl launch "$UDID" tr.rahimov.app -uiTab $t -AppleLanguages "(tr)" -AppleLocale tr_TR
+            sleep 18
+            xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/shots/ipad-$t.png"
+          done
+          ls -la $RUNNER_TEMP/shots
+      - uses: actions/upload-artifact@v4
+        with: { name: ekran-goruntuleri, path: "${{ runner.temp }}/shots" }

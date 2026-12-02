@@ -36,6 +36,7 @@ targets:
         CFBundleLocalizations: [tr, en, ru, az]
         UILaunchScreen: {UIColorName: LaunchBg}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         ITSAppUsesNonExemptEncryption: false
         NSLocationWhenInUseUsageDescription: "Bulunduğunuz şehrin hava durumunu ve namaz vakitlerini göstermek için kullanılır."
         UIBackgroundModes: [fetch]
@@ -44,7 +45,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: tr.rahimov.app
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
   RahimovWidgets:
     type: app-extension
@@ -69,5 +70,5 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: tr.rahimov.app.widgets
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO

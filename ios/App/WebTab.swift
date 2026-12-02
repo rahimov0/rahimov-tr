@@ -37,6 +37,8 @@ struct WebTab: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
         cfg.applicationNameForUserAgent = "RahimovApp/1.0"
+        // iPad'de masaüstü sitesi gibi değil, duyarlı (geniş ekran) düzenle açılsın
+        cfg.defaultWebpagePreferences.preferredContentMode = .mobile
         cfg.websiteDataStore = .default()
         cfg.userContentController.addUserScript(context.coordinator.stateScript())
         cfg.userContentController.addUserScript(Coordinator.nativeFeelScript)
