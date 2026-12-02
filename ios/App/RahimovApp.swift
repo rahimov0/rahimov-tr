@@ -68,13 +68,13 @@ struct RootView: View {
             tab = v
         })
         TabView(selection: sel) {
-            WebTab(id: "panel", path: "/")
+            WebTab(id: "panel", path: "/").ignoresSafeArea(.container, edges: .bottom)
                 .tabItem { Label(T("Panel"), systemImage: "square.grid.2x2.fill") }.tag("panel")
             MarketTab(segment: $market)
                 .tabItem { Label(T("Piyasa"), systemImage: "chart.line.uptrend.xyaxis") }.tag("piyasa")
-            WebTab(id: "hava", path: "/hava-durumu/")
+            WebTab(id: "hava", path: "/hava-durumu/").ignoresSafeArea(.container, edges: .bottom)
                 .tabItem { Label(T("Hava"), systemImage: "cloud.sun.fill") }.tag("hava")
-            WebTab(id: "namaz", path: "/namaz-vakitleri/")
+            WebTab(id: "namaz", path: "/namaz-vakitleri/").ignoresSafeArea(.container, edges: .bottom)
                 .tabItem { Label(T("Namaz"), systemImage: "moon.stars.fill") }.tag("namaz")
             SettingsView(path: $morePath)
                 .tabItem { Label(T("Daha fazla"), systemImage: "ellipsis.circle.fill") }.tag("daha")
@@ -110,9 +110,9 @@ struct MarketTab: View {
             .frame(maxWidth: .infinity)
             .background(Color(uiColor: .systemBackground))
             ZStack {
-                WebTab(id: "piyasa:doviz", path: "/doviz/").opacity(segment == "doviz" ? 1 : 0).allowsHitTesting(segment == "doviz")
-                WebTab(id: "piyasa:altin", path: "/altin/").opacity(segment == "altin" ? 1 : 0).allowsHitTesting(segment == "altin")
-                WebTab(id: "piyasa:kripto", path: "/kripto/").opacity(segment == "kripto" ? 1 : 0).allowsHitTesting(segment == "kripto")
+                WebTab(id: "piyasa:doviz", path: "/doviz/").opacity(segment == "doviz" ? 1 : 0).allowsHitTesting(segment == "doviz").ignoresSafeArea(.container, edges: .bottom)
+                WebTab(id: "piyasa:altin", path: "/altin/").opacity(segment == "altin" ? 1 : 0).allowsHitTesting(segment == "altin").ignoresSafeArea(.container, edges: .bottom)
+                WebTab(id: "piyasa:kripto", path: "/kripto/").opacity(segment == "kripto" ? 1 : 0).allowsHitTesting(segment == "kripto").ignoresSafeArea(.container, edges: .bottom)
             }
         }
     }

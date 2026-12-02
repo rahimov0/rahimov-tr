@@ -28,6 +28,16 @@ enum Tabs {
 
 /// rahimov.tr sayfasını uygulama içinde gösterir. Site, kullanıcı aracısındaki "RahimovApp" sayesinde
 /// üst menüyü ve web reklamlarını gizler; şehir ve dil uygulamanın ayarlarından aktarılır.
+/// Sayfa sekme çubuğunun arkasına kadar uzanır (çubuk şeffaf/cam görünür); en alttaki içerik çubuğun altında kalmasın diye alt boşluk eklenir
+final class GlassWebView: WKWebView {
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        let b = safeAreaInsets.bottom
+        scrollView.contentInset.bottom = b
+        scrollView.verticalScrollIndicatorInsets.bottom = b
+    }
+}
+
 struct WebTab: UIViewRepresentable {
     let id: String
     let path: String
@@ -43,7 +53,7 @@ struct WebTab: UIViewRepresentable {
         cfg.userContentController.addUserScript(context.coordinator.stateScript())
         cfg.userContentController.addUserScript(Coordinator.nativeFeelScript)
         cfg.userContentController.add(context.coordinator, name: "rahimov")
-        let wv = WKWebView(frame: .zero, configuration: cfg)
+        let wv = GlassWebView(frame: .zero, configuration: cfg)
         wv.navigationDelegate = context.coordinator
         wv.uiDelegate = context.coordinator
         wv.allowsBackForwardNavigationGestures = true
